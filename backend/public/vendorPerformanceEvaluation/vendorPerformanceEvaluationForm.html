@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Performance Evaluation</title>
+    <link rel="stylesheet" href="../styles.css"> <!-- Update this path if necessary -->
+</head>
+<body>
+
+<div class="container">
+    <h2>Vendor Performance Evaluation</h2>
+    <form id="vendorPerformanceForm" action="/submit-performance-evaluation" method="POST">
+        <!-- Date field (auto-populated with current date) -->
+        <div class="form-group">
+            <label for="date">Date:</label>
+            <input type="date" id="date" name="date" required>
+        </div>
+
+        <!-- Vendor ID (dropdown) -->
+        <div class="form-group">
+            <label for="vendorID">Select Vendor ID:</label>
+            <select id="vendorID" name="vendorID" required>
+                <option value="">Select Vendor</option>
+            </select>
+        </div>
+
+        <!-- Contract ID (dropdown) -->
+        <div class="form-group">
+            <label for="contractID">Select Contract:</label>
+            <select id="contractID" name="contractID" required>
+                <option value="">Select Contract</option>
+            </select>
+        </div>
+
+        <!-- Ratings -->
+        <div class="form-group-horizontal">
+            <div>
+                <label for="ratingDeliveryTimeliness">Rating - Delivery Timeliness:</label>
+                <input type="number" id="ratingDeliveryTimeliness" name="ratingDeliveryTimeliness" min="1" max="10" required>
+            </div>
+            <div>
+                <label for="ratingServiceQuality">Rating - Service Quality:</label>
+                <input type="number" id="ratingServiceQuality" name="ratingServiceQuality" min="1" max="10" required>
+            </div>
+            <div>
+                <label for="ratingComplianceAdherence">Rating - Compliance Adherence:</label>
+                <input type="number" id="ratingComplianceAdherence" name="ratingComplianceAdherence" min="1" max="10" required>
+            </div>
+        </div>
+
+        <!-- Overall Rating (auto-calculated) -->
+        <div class="form-group">
+            <label for="overallRating">Overall Rating:</label>
+            <input type="number" id="overallRating" name="overallRating" readonly>
+        </div>
+
+        <button type="submit">Submit Evaluation</button>
+    </form>
+</div>
+
+<script>
+    // Set the date input to today's date
+    document.addEventListener('DOMContentLoaded', function () {
+        const dateInput = document.getElementById('date');
+        const today = new Date().toISOString().split('T')[0]; // Formats the date as YYYY-MM-DD
+        dateInput.value = today; // Set the default value to today
+
+        // Fetch vendors dynamically to populate the vendor dropdown
+        fetch('http://localhost:5000/api/vendors')
+            .then(response => response.json())
+            .then(data => {
+                const vendorSelect = document.getElementById('vendorID');
+                data.forEach(vendor => {
+                    const option = document.createElement('option');
+                    option.value = vendor.vendorid; // Use vendorid as the value
+                    option.textContent = vendor.vendorName; // Display vendorName
+                    vendorSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error fetching vendors:', error));
+
+        // Fetch contracts dynamically to populate the contract dropdown
+        fetch('http://localhost:5000/api/contracts')
+            .then(response => response.json())
+            .then(data => {
+                const contractSelect = document.getElementById('contractID');
+                data.forEach(contract => {
+                    const option = document.createElement('option');
+                    option.value = contract.contractid; // Use contractid as the value
+                    option.textContent = contract.contractDetails; // Display contract details
+                    contractSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error fetching contracts:', error));
+
+        // Calculate Overall Rating on change of individual ratings
+        const ratingFields = [
+            'ratingDeliveryTimeliness',
+            'ratingServiceQuality',
+            'ratingComplianceAdherence'
+        ];
+
+        // Listen for input changes on rating fields
+        ratingFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            field.addEventListener('input', calculateOverallRating);
+        });
+
+        function calculateOverallRating() {
+            const deliveryTimeliness = parseInt(document.getElementById('ratingDeliveryTimeliness').value) || 0;
+            const serviceQuality = parseInt(document.getElementById('ratingServiceQuality').value) || 0;
+            const complianceAdherence = parseInt(document.getElementById('ratingComplianceAdherence').value) || 0;
+
+            // Calculate the overall rating as the average of the 3 ratings
+            const overallRating = (deliveryTimeliness + serviceQuality + complianceAdherence) / 3;
+            document.getElementById('overallRating').value = overallRating.toFixed(2); // Show the rounded value
+        }
+    });
+
+    // Handle form submission using AJAX (fetch)
+    document.getElementById('vendorPerformanceForm').addEventListener('submit', function (event) {
+        event.preventDefault(); // Prevent the default form submission
+
+        // Extract form data
+        const formData = new FormData(this);
+
+        // Log formData to check if vendorID and contractID are being sent
+        for (let [key, value] of formData.entries()) {
+            console.log(`${key}: ${value}`);
+        }
+
+        // Ensure the data is sent as URLSearchParams
+        const urlParams = new URLSearchParams();
+
+        // Convert FormData to URLSearchParams
+        formData.forEach((value, key) => {
+            urlParams.append(key, value);
+        });
+
+        // Send the form data to the server
+        fetch('/submit-performance-evaluation', {
+            method: 'POST',
+            body: urlParams // Sending as URLSearchParams
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Handle the server response
+            if (data.message) {
+                alert(data.message); // Show the success message
+            } else {
+                alert('Something went wrong. Please try again.');
+            }
+        })
+        .catch(error => {
+            // Handle errors in the fetch request
+            console.error('Error:', error);
+            alert('There was an error submitting the evaluation.');
+        });
+    });
+</script>
+
+</body>
+</html>

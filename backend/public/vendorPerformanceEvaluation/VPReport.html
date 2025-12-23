@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Performance Report</title>
+    <style>
+        /* Basic page styles */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 20px 0;
+            color: #4CAF50;
+            font-size: 28px;
+        }
+
+        /* Form Container */
+        .filter-container {
+            background-color: #fff;
+            padding: 20px;
+            max-width: 1100px;
+            margin: 20px auto;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-container form {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .filter-container label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+            width: 100%;
+        }
+
+        .filter-container input,
+        .filter-container select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            width: 48%;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        .filter-container input:focus,
+        .filter-container select:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+
+        .filter-container button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 18px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .filter-container button:hover {
+            background-color: #45a049;
+        }
+
+        /* Table styles */
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            color: #4CAF50;
+            cursor: pointer;
+        }
+
+        th:hover {
+            background-color: #e0e0e0;
+        }
+
+        td {
+            background-color: #fff;
+        }
+
+        /* Hover effect for table rows */
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* Responsive layout for smaller screens */
+        @media screen and (max-width: 768px) {
+            .filter-container form {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-container input,
+            .filter-container select {
+                width: 100%;
+            }
+
+            .filter-container button {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>Vendor Performance Report</h2>
+
+    <!-- Filter Options -->
+    <div class="filter-container">
+        <form id="filterForm">
+            <label for="vendorName">Filter by Vendor Name:</label>
+            <input type="text" id="vendorName" name="vendorName" placeholder="Type vendor name">
+
+            <label for="minDeliveryTimeliness">Min Delivery Timeliness:</label>
+            <input type="number" id="minDeliveryTimeliness" name="minDeliveryTimeliness" min="0" max="10" step="1">
+            
+            <label for="maxDeliveryTimeliness">Max Delivery Timeliness:</label>
+            <input type="number" id="maxDeliveryTimeliness" name="maxDeliveryTimeliness" min="0" max="10" step="1">
+            
+            <label for="minServiceQuality">Min Service Quality:</label>
+            <input type="number" id="minServiceQuality" name="minServiceQuality" min="0" max="10" step="1">
+            
+            <label for="maxServiceQuality">Max Service Quality:</label>
+            <input type="number" id="maxServiceQuality" name="maxServiceQuality" min="0" max="10" step="1">
+            
+            <label for="minComplianceAdherence">Min Compliance Adherence:</label>
+            <input type="number" id="minComplianceAdherence" name="minComplianceAdherence" min="0" max="10" step="1">
+            
+            <label for="maxComplianceAdherence">Max Compliance Adherence:</label>
+            <input type="number" id="maxComplianceAdherence" name="maxComplianceAdherence" min="0" max="10" step="1">
+            
+            <label for="minOverallRating">Min Overall Rating:</label>
+            <input type="number" id="minOverallRating" name="minOverallRating" min="0" max="10" step="1">
+            
+            <label for="maxOverallRating">Max Overall Rating:</label>
+            <input type="number" id="maxOverallRating" name="maxOverallRating" min="0" max="10" step="1">
+            
+            <button type="button" id="applyFilters">Apply Filters</button>
+        </form>
+    </div>
+
+    <!-- Table for displaying filtered results -->
+    <table id="dataTable">
+        <thead>
+            <tr>
+                <th>Vendor Name</th>
+                <th>Delivery Timeliness</th>
+                <th>Service Quality</th>
+                <th>Compliance Adherence</th>
+                <th>Overall Rating</th>
+                <th>Evaluation Date</th>
+            </tr>
+        </thead>
+        <tbody id="dataTableBody">
+            <!-- Data rows will be populated here -->
+        </tbody>
+    </table>
+
+    <script>
+        // Fetch and display vendor performance data from backend
+        async function fetchData() {
+            try {
+                const response = await fetch('/api/vendor-performance-evaluation');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch data');
+                }
+                const data = await response.json();
+                console.log('Fetched Data:', data);
+                updateTable(data);
+            } catch (error) {
+                console.error('Error fetching vendor performance data:', error);
+            }
+        }
+
+        // Function to update table with data
+        function updateTable(data) {
+            const tableBody = document.getElementById('dataTableBody');
+            tableBody.innerHTML = '';  // Clear existing rows
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.vendorName}</td>
+                    <td>${item.RatingDeliveryTimeliness}</td>
+                    <td>${item.RatingServiceQuality}</td>
+                    <td>${item.RatingComplianceAdherence}</td>
+                    <td>${item.OverallRating}</td>
+                    <td>${item.evaluationDate}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Apply filters based on user input
+        function applyFilters() {
+            const filters = {
+                vendorName: document.getElementById('vendorName').value.trim(),
+                minDeliveryTimeliness: parseFloat(document.getElementById('minDeliveryTimeliness').value) || -1,
+                maxDeliveryTimeliness: parseFloat(document.getElementById('maxDeliveryTimeliness').value) || 11,
+                minServiceQuality: parseFloat(document.getElementById('minServiceQuality').value) || -1,
+                maxServiceQuality: parseFloat(document.getElementById('maxServiceQuality').value) || 11,
+                minComplianceAdherence: parseFloat(document.getElementById('minComplianceAdherence').value) || -1,
+                maxComplianceAdherence: parseFloat(document.getElementById('maxComplianceAdherence').value) || 11,
+                minOverallRating: parseFloat(document.getElementById('minOverallRating').value) || -1,
+                maxOverallRating: parseFloat(document.getElementById('maxOverallRating').value) || 11
+            };
+
+            let queryString = `?vendor=${filters.vendorName}&startDate=2023-01-01&endDate=2024-12-31`; // Example dates
+            if (filters.vendorName) {
+                queryString += `&vendor=${filters.vendorName}`;
+            }
+
+            fetch(`/api/vendor-performance-evaluation${queryString}`)
+                .then(res => res.json())
+                .then(data => {
+                    console.log('Filtered Data:', data);
+                    updateTable(data);
+                })
+                .catch(error => console.error('Error fetching filtered data:', error));
+        }
+
+        // Event listener for applying filters
+        document.getElementById('applyFilters').addEventListener('click', applyFilters);
+
+        // Initialize the page
+        fetchData();
+    </script>
+</body>
+</html>

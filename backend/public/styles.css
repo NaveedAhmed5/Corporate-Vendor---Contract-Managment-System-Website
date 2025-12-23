@@ -1,0 +1,232 @@
+/* General Body Styling */
+body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    background-color: #f4f7fa;
+    background-image: url('/images/watermark.png'); /* Path to your watermark image */
+    background-size: cover; /* Ensure the image covers the entire screen */
+    background-position: center; /* Center the image */
+    background-repeat: no-repeat; /* Prevent repetition */
+    background-attachment: fixed; /* Ensure it stays fixed while scrolling */
+    position: relative;
+}
+
+/* Apply transparency to the watermark image */
+body::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('/images/watermark.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.6; /* 60% transparent watermark */
+    pointer-events: none;
+    z-index: -1; /* Ensure watermark stays behind the content */
+}
+
+/* Form Container Styling */
+.container {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px; /* Set max width for a clean form */
+    padding: 40px 30px;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+    margin: 0 auto; /* Center the container horizontally */
+    top: 50%;
+    transform: translateY(-50%); /* Vertically center the container */
+}
+
+/* Title Styling */
+h1, h2 {
+    color: #333;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Form Styling */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+}
+
+/* Styling Input Fields and Select Boxes */
+form input,
+form select,
+form textarea {
+    padding: 14px;
+    font-size: 1.1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100%; /* Full width input fields */
+    box-sizing: border-box;
+}
+
+form textarea {
+    resize: vertical;
+}
+
+/* Submit Button Styling */
+form button {
+    padding: 14px 25px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+form button:hover {
+    background-color: #0056b3;
+    transform: translateY(-3px);
+}
+
+form button:active {
+    background-color: #004085;
+    transform: translateY(1px);
+}
+
+/* Flexbox Layout for Some Fields (Move to the Right) */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-group-horizontal {
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+/* Centralizing Forms and Ensuring Spacing */
+.form-wrapper {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+    width: 100%;
+    max-width: 500px; /* Slightly wider for better spacing */
+    margin: 0 auto;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+/* Flexbox Layout to Align Form Elements */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+}
+
+/* Styling Input Fields and Select Boxes */
+form input,
+form select {
+    padding: 14px;
+    font-size: 1.1rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100%; /* Full width input fields */
+    box-sizing: border-box;
+}
+
+/* Submit Button Styling */
+form button {
+    padding: 14px 25px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+form button:hover {
+    background-color: #0056b3;
+    transform: translateY(-3px);
+}
+
+form button:active {
+    background-color: #004085;
+    transform: translateY(1px);
+}
+
+/* Select Boxes Styling */
+select {
+    appearance: none;
+    background-color: #fff;
+    background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"%3E%3Cpath fill="none" d="M4.5 6L7 8.5l2.5-2.5" stroke="%23696a73" stroke-width="2" /%3E%3C/svg%3E');
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+/* Form Options for Parent Page (index.html) */
+.form-options {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.form-option {
+    padding: 15px 25px;
+    background-color: #007bff;
+    color: white;
+    border-radius: 5px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.form-option:hover {
+    background-color: #0056b3;
+    transform: translateY(-3px);
+}
+
+.form-option:active {
+    background-color: #004085;
+    transform: translateY(1px);
+}
+
+/* Footer Styling */
+footer {
+    margin-top: 20px;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+footer a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}

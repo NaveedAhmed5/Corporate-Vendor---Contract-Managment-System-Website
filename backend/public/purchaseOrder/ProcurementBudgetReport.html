@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procurement Budget Report</title>
+    <style>
+        /* Basic page styles */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        
+        h2 {
+            text-align: center;
+            margin: 20px 0;
+            color: #4CAF50;
+            font-size: 28px;
+        }
+
+        /* Form Container */
+        .filter-container {
+            background-color: #fff;
+            padding: 20px;
+            max-width: 1100px;
+            margin: 20px auto;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-container form {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .filter-container label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+            width: 100%;
+        }
+
+        .filter-container input,
+        .filter-container select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            width: 48%;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        .filter-container input:focus,
+        .filter-container select:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+
+        .filter-container button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 18px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .filter-container button:hover {
+            background-color: #45a049;
+        }
+
+        /* Table styles */
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            color: #4CAF50;
+            cursor: pointer;
+        }
+
+        th:hover {
+            background-color: #e0e0e0;
+        }
+
+        td {
+            background-color: #fff;
+        }
+
+        /* Hover effect for table rows */
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* Responsive layout for smaller screens */
+        @media screen and (max-width: 768px) {
+            .filter-container form {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-container input,
+            .filter-container select {
+                width: 100%;
+            }
+
+            .filter-container button {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>Procurement Budget Report</h2>
+
+    <!-- Filter Options -->
+    <div class="filter-container">
+        <form id="filterForm">
+            <!-- Filter by Department Name -->
+            <label for="department_Name">Department Name:</label>
+            <input type="text" id="department_Name" name="department_Name" placeholder="Enter department name">
+
+            <!-- Filters for budget, expended, and remaining amounts -->
+            <label for="budgetAmount">Min Budget Amount:</label>
+            <input type="number" id="budgetAmount" name="budgetAmount" min="0" step="0.01">
+            
+            <label for="expendedAmount">Min Expended Amount:</label>
+            <input type="number" id="expendedAmount" name="expendedAmount" min="0" step="0.01">
+            
+            <label for="remainingAmount">Min Remaining Amount:</label>
+            <input type="number" id="remainingAmount" name="remainingAmount" min="0" step="0.01">
+            
+            <label for="currentStatus">Current Status:</label>
+            <select id="currentStatus" name="currentStatus">
+                <option value="">Select Status</option>
+                <option value="Active">Active</option>
+                <option value="Completed">Completed</option>
+                <option value="Pending">Pending</option>
+            </select>
+            
+            <button type="button" onclick="applyFilters()">Apply Filters</button>
+        </form>
+
+        <!-- Button to Check for Notifications -->
+        <button type="button" onclick="checkNotifications()">Check Budget Alerts</button>
+        <div id="notificationsContainer"></div>
+    </div>
+
+    <!-- Procurement Budget Table -->
+    <table id="budgetReportTable">
+        <thead>
+            <tr>
+                <th onclick="sortTable(0)">Department Name</th>
+                <th onclick="sortTable(1)">Budget Amount</th>
+                <th onclick="sortTable(2)">Expended Amount</th>
+                <th onclick="sortTable(3)">Remaining Amount</th>
+                <th onclick="sortTable(4)">Current Status</th>
+            </tr>
+        </thead>
+        <tbody id="budgetTableBody">
+            <!-- Data will be populated here dynamically -->
+        </tbody>
+    </table>
+
+    <script>
+        // Initialize empty arrays to store original and filtered data
+        let originalData = [];  // Store the data fetched from the backend
+        let filteredData = [];  // A copy of the original data to apply filters
+
+        // Fetch data from the backend (example endpoint)
+        async function fetchData() {
+            try {
+                const response = await fetch('/api/getProcurementBudgetReport'); // Change to API endpoint
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                originalData = await response.json();  // Save fetched data
+                filteredData = [...originalData];       // Clone data for filtering
+                updateTable(filteredData);              // Initial table population
+            } catch (error) {
+                console.error('Failed to fetch data:', error);
+            }
+        }
+
+        // Function to apply filters based on user input
+        function applyFilters() {
+            const department_Name = document.getElementById('department_Name').value.trim().toLowerCase();
+            const budgetAmount = document.getElementById('budgetAmount').value || '';  // Default to empty string if no value
+            const expendedAmount = document.getElementById('expendedAmount').value || '';
+            const remainingAmount = document.getElementById('remainingAmount').value || '';
+            const currentStatus = document.getElementById('currentStatus').value || '';
+
+            // Build filter object only with non-empty filters
+            const filters = {};
+            if (department_Name) filters.department_Name = department_Name;
+            if (budgetAmount) filters.budgetAmount = budgetAmount;
+            if (expendedAmount) filters.expendedAmount = expendedAmount;
+            if (remainingAmount) filters.remainingAmount = remainingAmount;
+            if (currentStatus) filters.currentStatus = currentStatus;
+
+            console.log("Filters to be applied:", filters);  // Log filters for debugging
+
+            // Prepare query parameters from the filters
+            const params = new URLSearchParams(filters).toString();
+
+            // Fetch data with filters applied
+            fetch(`http://localhost:5000/api/getProcurementBudgetReport?${params}`)
+                .then(response => response.json())
+                .then(data => {
+                    updateTable(data);  // Update table with fetched data
+                })
+                .catch(error => {
+                    console.error('Error fetching data:', error);
+                });
+        }
+
+        // Function to update the table with filtered data
+        function updateTable(data) {
+            const tableBody = document.getElementById('budgetTableBody');
+            tableBody.innerHTML = '';  // Clear existing rows
+
+            if (data.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5">No records found.</td></tr>';
+                return;
+            }
+
+            // Loop through data and create table rows dynamically
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.department_name}</td> <!-- Ensure correct property name here -->
+                    <td>${row.budgetAmount}</td>
+                    <td>${row.expendedAmount}</td>
+                    <td>${row.remainingAmount}</td>
+                    <td>${row.currentStatus}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Function to sort the table
+        function sortTable(n) {
+            const rows = Array.from(document.querySelectorAll("#budgetReportTable tbody tr"));
+            const isNumeric = n !== 4; // Column 4 (Status) is text, others are numeric
+
+            rows.sort((rowA, rowB) => {
+                const cellA = rowA.cells[n].textContent.trim();
+                const cellB = rowB.cells[n].textContent.trim();
+
+                if (isNumeric) {
+                    return parseFloat(cellA) - parseFloat(cellB);
+                } else {
+                    return cellA.localeCompare(cellB);
+                }
+            });
+
+            // Reattach sorted rows
+            rows.forEach(row => document.querySelector("#budgetReportTable tbody").appendChild(row));
+        }
+
+        // Function to check for notifications
+        async function checkNotifications() {
+            try {
+                const response = await fetch('/api/getNotifications');
+                const notifications = await response.json();
+
+                const notificationsContainer = document.getElementById('notificationsContainer');
+                notificationsContainer.innerHTML = '';  // Clear previous notifications
+
+                if (notifications.length === 0) {
+                    notificationsContainer.innerHTML = '<p>No new alerts.</p>';
+                } else {
+                    notifications.forEach(notification => {
+                        const p = document.createElement('p');
+                        p.textContent = notification.Message;
+                        notificationsContainer.appendChild(p);
+                    });
+
+                    // Mark notifications as read after displaying
+                    await fetch('/api/markNotificationsAsRead', { method: 'POST' });
+                }
+            } catch (error) {
+                console.error('Error fetching notifications:', error);
+            }
+        }
+
+        // Initialize table when the page loads by calling the fetchData function
+        fetchData();  // Fetch data from backend
+    </script>
+</body>
+</html>

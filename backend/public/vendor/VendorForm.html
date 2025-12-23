@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Registration</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Vendor Registration</h2>
+
+        <form action="/submit-vendor" method="POST">
+            <div class="form-group">
+                <label for="vendorName">Vendor Name:</label>
+                <input type="text" id="vendorName" name="vendorName" required>
+            </div>
+            <div class="form-group">
+                <label for="contactEmail">Contact Email:</label>
+                <input type="email" id="contactEmail" name="contactEmail" required>
+            </div>
+            <div class="form-group">
+                <label for="contactPhone">Contact Phone:</label>
+                <input type="tel" id="contactPhone" name="contactPhone" required>
+            </div>
+            <div class="form-group">
+                <label for="serviceCategory">Service Category:</label>
+                <input type="text" id="serviceCategory" name="serviceCategory" required>
+            </div>
+
+            <!-- Horizontal Form Group for Certifications -->
+            <div class="form-group-horizontal">
+                <div class="form-group">
+                    <label>ISO 9001 Certified:</label>
+                    <input type="radio" name="iso9001" value="yes"> Yes
+                    <input type="radio" name="iso9001" value="no"> No
+                </div>
+                <div class="form-group">
+                    <label>ISO 27001 Certified:</label>
+                    <input type="radio" name="iso27001" value="yes"> Yes
+                    <input type="radio" name="iso27001" value="no"> No
+                </div>
+            </div>
+
+            <div class="form-group-horizontal">
+                <div class="form-group">
+                    <label>GDPR Compliant:</label>
+                    <input type="radio" name="gdpr" value="yes"> Yes
+                    <input type="radio" name="gdpr" value="no"> No
+                </div>
+                <div class="form-group">
+                    <label>SOC 2 Type II Certified:</label>
+                    <input type="radio" name="soc2" value="yes"> Yes
+                    <input type="radio" name="soc2" value="no"> No
+                </div>
+            </div>
+
+            <button type="submit">Submit Vendor</button>
+        </form>
+    </div>
+</body>
+</html>

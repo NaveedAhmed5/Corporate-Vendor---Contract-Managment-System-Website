@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Order</title>
+    <link rel="stylesheet" href="../styles.css">  <!-- Ensure the path to your styles.css is correct -->
+</head>
+<body>
+
+<div class="container">
+    <h2>Purchase Order</h2>
+    <form id="purchaseOrderForm">
+        <!-- Vendor ID (dropdown) -->
+        <div class="form-group">
+            <label for="vendorID">Select Vendor:</label>
+            <select id="vendorID" name="vendorID" required>
+                <option value="">Select Vendor</option>
+                <!-- Vendors will be populated dynamically via JS -->
+            </select>
+        </div>
+
+        <!-- Contract ID (dropdown) -->
+        <div class="form-group">
+            <label for="contractID">Select Contract:</label>
+            <select id="contractID" name="contractID" required>
+                <option value="">Select Contract</option>
+                <!-- Contracts will be populated dynamically via JS -->
+            </select>
+        </div>
+
+        <!-- Item Description -->
+        <div class="form-group">
+            <label for="itemDescription">Item Description:</label>
+            <input type="text" id="itemDescription" name="itemDescription" required>
+        </div>
+
+        <!-- Quantity -->
+        <div class="form-group">
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" name="quantity" required>
+        </div>
+
+        <!-- Total Cost -->
+        <div class="form-group">
+            <label for="totalCost">Total Cost:</label>
+            <input type="number" id="totalCost" name="totalCost" step="0.01" required>
+        </div>
+
+        <!-- Current Status (dropdown) -->
+        <div class="form-group">
+            <label for="currentStatus">Current Status:</label>
+            <select id="currentStatus" name="currentStatus" required>
+                <option value="">Select Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+                <option value="In Progress">In Progress</option>
+            </select>
+        </div>
+
+        <button type="submit">Submit Purchase Order</button>
+    </form>
+</div>
+
+<script>
+    // Wait until the DOM content is fully loaded
+    document.addEventListener('DOMContentLoaded', function () {
+        // Populate the vendor dropdown
+        fetch('/api/vendors')
+            .then(response => response.json())
+            .then(data => {
+                const vendorSelect = document.getElementById('vendorID');
+                data.forEach(vendor => {
+                    const option = document.createElement('option');
+                    option.value = vendor.vendorid; // Use vendorid as the value
+                    option.textContent = vendor.vendorName; // Display vendorName
+                    vendorSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error fetching vendors:', error));
+
+        // Populate the contract dropdown
+        fetch('/api/contracts')
+            .then(response => response.json())
+            .then(data => {
+                const contractSelect = document.getElementById('contractID');
+                data.forEach(contract => {
+                    const option = document.createElement('option');
+                    option.value = contract.contractid; // Use contractid as the value
+                    option.textContent = contract.contractDetails; // Display contractDetails
+                    contractSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error fetching contracts:', error));
+
+        // Handle form submission
+        const form = document.getElementById('purchaseOrderForm');
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            // Get the form data
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+
+            // Send the data to the server using Fetch API
+            fetch('/submit-purchase-order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data), // Send form data as JSON
+            })
+            .then(response => response.json())
+            .then(result => {
+                alert(result.message); // Show success message
+            })
+            .catch(error => {
+                console.error('Error submitting purchase order:', error);
+                alert('Error submitting purchase order. Please try again.');
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

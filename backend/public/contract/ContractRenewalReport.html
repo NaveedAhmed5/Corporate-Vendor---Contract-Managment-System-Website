@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contract Renewal Report</title>
+    <style>
+        /* Basic page styles */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 20px 0;
+            color: #4CAF50;
+            font-size: 28px;
+        }
+
+        /* Form Container */
+        .filter-container {
+            background-color: #fff;
+            padding: 20px;
+            max-width: 1100px;
+            margin: 20px auto;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-container form {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .filter-container label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+            width: 100%;
+        }
+
+        .filter-container input,
+        .filter-container select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            width: 48%;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        .filter-container input:focus,
+        .filter-container select:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+
+        .filter-container button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 18px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .filter-container button:hover {
+            background-color: #45a049;
+        }
+
+        /* Table styles */
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            color: #4CAF50;
+            cursor: pointer;
+        }
+
+        th:hover {
+            background-color: #e0e0e0;
+        }
+
+        td {
+            background-color: #fff;
+        }
+
+        /* Hover effect for table rows */
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* Responsive layout for smaller screens */
+        @media screen and (max-width: 768px) {
+            .filter-container form {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-container input,
+            .filter-container select {
+                width: 100%;
+            }
+
+            .filter-container button {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>Contract Renewal Report</h2>
+
+    <!-- Filter Options -->
+    <div class="filter-container">
+        <form id="filterForm">
+            <label for="contractDetails">Filter by Contract Details:</label>
+            <input type="text" id="contractDetails" name="contractDetails" placeholder="Type contract details">
+
+            <label for="startDate">Start Date:</label>
+            <input type="date" id="startDate" name="startDate">
+            
+            <label for="endDate">End Date:</label>
+            <input type="date" id="endDate" name="endDate">
+            
+            <label for="renewalDate">Renewal Date:</label>
+            <input type="date" id="renewalDate" name="renewalDate">
+            
+            <label for="currentStatus">Current Status:</label>
+            <select id="currentStatus" name="currentStatus">
+                <option value="">Select Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+
+            <label for="department">Department:</label>
+            <input type="text" id="department" name="department" placeholder="Enter department name">
+
+            <label for="vendor">Vendor:</label>
+            <input type="text" id="vendor" name="vendor" placeholder="Enter vendor name">
+
+            <button type="button" onclick="applyFilters()">Apply Filters</button>
+        </form>
+    </div>
+
+    <!-- Contract Renewal Table -->
+    <table id="contractRenewalTable">
+        <thead>
+            <tr>
+                <th onclick="sortTable(0)">Contract Details</th>
+                <th onclick="sortTable(1)">Start Date</th>
+                <th onclick="sortTable(2)">End Date</th>
+                <th onclick="sortTable(3)">Renewal Date</th>
+                <th onclick="sortTable(4)">Current Status</th>
+                <th onclick="sortTable(5)">Department</th>
+                <th onclick="sortTable(6)">Vendor</th>
+            </tr>
+        </thead>
+        <tbody id="contractTableBody">
+            <!-- Data will be populated here dynamically -->
+        </tbody>
+    </table>
+
+    <script>
+        let originalData = []; // Store the data fetched from the backend
+        let filteredData = []; // A copy of the original data to apply filters
+
+        // Fetch data from the backend (example endpoint)
+        async function fetchData() {
+            try {
+                const response = await fetch('/api/contractRenewalReport'); // Update with the correct API endpoint
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                originalData = await response.json();
+                filteredData = [...originalData]; // Clone data for filtering
+                updateTable(filteredData); // Initial table population
+            } catch (error) {
+                console.error('Failed to fetch contract renewal data:', error);
+            }
+        }
+
+        // Apply filters based on user input
+        function applyFilters() {
+            const contractDetails = document.getElementById('contractDetails').value.trim().toLowerCase();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const renewalDate = document.getElementById('renewalDate').value;
+            const currentStatus = document.getElementById('currentStatus').value;
+            const department = document.getElementById('department').value.trim().toLowerCase();
+            const vendor = document.getElementById('vendor').value.trim().toLowerCase();
+
+            filteredData = originalData.filter(item => {
+                return (
+                    (contractDetails ? item.contractDetails.toLowerCase().includes(contractDetails) : true) &&
+                    (startDate ? new Date(item.startDate) >= new Date(startDate) : true) &&
+                    (endDate ? new Date(item.endDate) <= new Date(endDate) : true) &&
+                    (renewalDate ? new Date(item.renewalDate) === new Date(renewalDate) : true) &&
+                    (currentStatus ? item.currentStatus.toLowerCase() === currentStatus : true) &&
+                    (department ? item.department_name.toLowerCase().includes(department) : true) &&
+                    (vendor ? item.vendorName.toLowerCase().includes(vendor) : true)
+                );
+            });
+
+            updateTable(filteredData);
+        }
+
+        // Update the table with filtered data
+        function updateTable(data) {
+            const tableBody = document.getElementById('contractTableBody');
+            tableBody.innerHTML = ''; // Clear the table before updating
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.contractDetails || 'N/A'}</td>
+                    <td>${formatDate(row.startDate)}</td>
+                    <td>${formatDate(row.endDate)}</td>
+                    <td>${formatDate(row.renewalDate)}</td>
+                    <td>${row.currentStatus || 'N/A'}</td>
+                    <td>${row.department_name || 'N/A'}</td>
+                    <td>${row.vendorName || 'N/A'}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Format the date to a readable format
+        function formatDate(date) {
+            const d = new Date(date);
+            if (isNaN(d.getTime())) return 'Invalid Date'; // In case the date is invalid
+            return d.toLocaleDateString('en-US'); // Custom date format (MM/DD/YYYY)
+        }
+
+        // Sort the table columns
+        function sortTable(n) {
+            const rows = Array.from(document.querySelectorAll("#contractRenewalTable tbody tr"));
+
+            rows.sort((rowA, rowB) => {
+                const cellA = rowA.cells[n].textContent.trim();
+                const cellB = rowB.cells[n].textContent.trim();
+
+                if (n === 1 || n === 2 || n === 3) {
+                    return new Date(cellA) - new Date(cellB);
+                } else {
+                    return cellA.localeCompare(cellB);
+                }
+            });
+
+            // Reattach sorted rows to the table
+            rows.forEach(row => document.querySelector("#contractRenewalTable tbody").appendChild(row));
+        }
+
+        // Fetch data when the page loads
+        fetchData();
+    </script>
+</body>
+</html>

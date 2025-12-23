@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Selection</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Global Styles */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* New Section for Grouped Options */
+        .form-options {
+            display: flex;
+            flex-direction: column;
+            gap: 40px; /* Add more space between groups */
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .form-option {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .form-option:hover {
+            background-color: #0056b3;
+            transform: translateY(-5px);
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        footer a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Select Form to Continue</h1>
+        <p>Please choose an Option below to proceed.</p>
+
+        <div class="form-options">
+            <!-- First group of options (Vendor, Contract, etc.) -->
+            <div class="form-group">
+                <div class="form-option" onclick="window.location.href='/vendor/vendorForm.html'">
+                    Vendor Form
+                </div>
+                <div class="form-option" onclick="window.location.href='/contract/contractForm.html'">
+                    Contract Form
+                </div>
+                <div class="form-option" onclick="window.location.href='/vendorPerformanceEvaluation/vendorPerformanceEvaluationForm.html'">
+                    Vendor Performance Evaluation
+                </div>
+                <div class="form-option" onclick="window.location.href='/purchaseOrder/purchaseOrderForm.html'">
+                    Purchase Order
+                </div>
+            </div>
+
+            <!-- Second group of options (Reports) -->
+            <div class="form-group">
+                <div class="form-option" onclick="window.location.href='/vendorPerformanceEvaluation/VPReport.html'">
+                    Vendor Performance Evaluation Records
+                </div>
+                <div class="form-option" onclick="window.location.href='/contract/ContractRenewalReport.html'">
+                    Contract Renewal Report
+                </div>
+                <div class="form-option" onclick="window.location.href='/purchaseOrder/ProcurementBudgetReport.html'">
+                    Procurement Budget Report
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Need help? <a href="mailto:support@company.com">Contact Support</a></p>
+        </footer>
+    </div>
+
+</body>
+</html>
